@@ -1,19 +1,25 @@
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Hello, World!</title>
-	</head>
-	<body>
-		<h1 id="heading"></h1>
-		<script>
-			fetch('/message')
-				.then((resp) => resp.text())
-				.then((text) => {
-					const h1 = document.getElementById('heading');
-					h1.textContent = text;
-				});
-		</script>
-	</body>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>munting palengke</title>
+
+    <script
+      src="/vendor/fixi-0.9.3.js"
+      crossorigin="anonymous"
+      integrity="sha256-Qalmv6iqaAnrglOx2AWSoLfJFmXLGtjAIdBgsLc3bgg="
+    ></script>
+  </head>
+  <body>
+    <button
+      fx-action="/api/clicked"
+      fx-method="get"
+      fx-target="#result"
+      fx-swap="innerHTML"
+    >
+      Click me
+    </button>
+    <div id="result"></div>
+  </body>
 </html>
