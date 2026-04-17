@@ -1,25 +1,217 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>munting palengke</title>
+    <title>Munting Palengke</title>
 
-    <script
-      src="/vendor/fixi-0.9.3.js"
-      crossorigin="anonymous"
-      integrity="sha256-Qalmv6iqaAnrglOx2AWSoLfJFmXLGtjAIdBgsLc3bgg="
-    ></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+      }
+
+      header {
+        background: #f57c00;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      .search-bar {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        padding: 10px;
+        border-bottom: 2px solid #eee;
+        z-index: 10;
+      }
+
+      .search-bar input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 2px solid #f57c00;
+        font-size: 16px;
+      }
+
+      .tabs {
+        display: flex;
+        overflow-x: auto;
+        background: #fff;
+        border-bottom: 1px solid #ddd;
+      }
+
+      .tab {
+        flex: none;
+        padding: 12px 16px;
+        cursor: pointer;
+        white-space: nowrap;
+        font-weight: bold;
+        color: #555;
+      }
+
+      .tab.active {
+        color: #f57c00;
+        border-bottom: 3px solid #f57c00;
+      }
+
+      .list {
+        padding: 10px;
+      }
+
+      .item {
+        background: white;
+        padding: 14px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .name {
+        font-size: 16px;
+      }
+
+      .price {
+        color: red;
+        font-weight: bold;
+        font-size: 18px;
+      }
+    </style>
   </head>
+
   <body>
-    <button
-      fx-action="/api/clicked"
-      fx-method="get"
-      fx-target="#result"
-      fx-swap="innerHTML"
-    >
-      Click me
-    </button>
-    <div id="result"></div>
+    <header>Munting Palengke</header>
+
+    <div class="search-bar">
+      <input type="text" id="search" placeholder="Search items..." />
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="setTab('all', this)">All</div>
+      <div class="tab" onclick="setTab('vegetables', this)">Vegetables</div>
+      <div class="tab" onclick="setTab('fruits', this)">Fruits</div>
+      <div class="tab" onclick="setTab('meat', this)">Pork & Chicken</div>
+      <div class="tab" onclick="setTab('beef', this)">Beef & Seafood</div>
+      <div class="tab" onclick="setTab('others', this)">Others</div>
+    </div>
+
+    <div class="list" id="list"></div>
+
+    <script>
+      const data = {
+        vegetables: [
+          ["Alugbati", 160],
+          ["Ampalaya", 155],
+          ["Arugula", 800],
+          ["Asparagus", 550],
+          ["Basil Leaves", 250],
+          ["Beans", 158],
+          ["Broccoli", 220],
+          ["Cabbage", 55],
+          ["Carrots", 182],
+          ["Eggplant", 120],
+          ["Kangkong", 58],
+          ["Lettuce Iceberg", 300],
+          ["Okra", 160],
+          ["Onion Red", 145],
+          ["Onion White", 95],
+          ["Potato", 88],
+          ["Tomato", 380],
+        ],
+
+        fruits: [
+          ["Apple Fuji", 45],
+          ["Banana", 100],
+          ["Grapes", 380],
+          ["Mango Ripe", 170],
+          ["Orange", 25],
+          ["Papaya", 85],
+          ["Pineapple", 140],
+          ["Strawberry", 500],
+          ["Watermelon", 95],
+        ],
+
+        meat: [
+          ["Pork Chop", 330],
+          ["Pork Belly", 425],
+          ["Pork Ribs", 285],
+          ["Chicken Breast", 235],
+          ["Chicken Wings", 245],
+          ["Chicken Whole", 199],
+        ],
+
+        beef: [
+          ["Beef Brisket", 435],
+          ["Beef Steak", 560],
+          ["Bangus", 235],
+          ["Tilapia", 165],
+          ["Salmon", 880],
+          ["Tuna", 650],
+        ],
+
+        others: [
+          ["Rice", 55],
+          ["Flour", 50],
+          ["Cornstarch", 60],
+          ["Bihon", 75],
+          ["Tuyo", 260],
+          ["Tinapa", 420],
+        ],
+      };
+
+      let currentTab = "all";
+
+      function render() {
+        const list = document.getElementById("list");
+        const search = document.getElementById("search").value.toLowerCase();
+
+        let items = [];
+
+        if (currentTab === "all") {
+          // merge all categories
+          Object.values(data).forEach((category) => {
+            items = items.concat(category);
+          });
+        } else {
+          items = data[currentTab];
+        }
+
+        list.innerHTML = items
+          .filter((item) => item[0].toLowerCase().includes(search))
+          .map(
+            (item) => `
+      <div class="item">
+        <div class="name">${item[0]}</div>
+        <div class="price">₱${item[1]}</div>
+      </div>
+    `,
+          )
+          .join("");
+      }
+
+      function setTab(tab, el) {
+        currentTab = tab;
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.remove("active"));
+        el.classList.add("active");
+        render();
+      }
+
+      document.getElementById("search").addEventListener("input", render);
+
+      render();
+    </script>
   </body>
 </html>
